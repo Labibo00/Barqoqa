@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171824">
+<title>موجاتنا.. إلى براء ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #3d2c4d, #12101c 80%);
+    color: #fff;
+    font-family: 'Amiri', serif;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    user-select: none;
+    cursor: pointer;
+}
+
+/* خلفية الموجات */
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* المحتوى */
+.container {
+    position: relative;
+    z-index: 2;
+    padding: 30px;
+    max-width: 750px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.intro-badge {
+    font-family: 'Aref Ruqaa', serif;
+    font-size: 22px;
+    color: #f4b8c8;
+    margin-bottom: 15px;
+    opacity: 0.9;
+}
+
+.text-box {
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.en-line {
+    font-family: 'Georgia', serif;
+    font-size: 24px;
+    color: #ffd1dc;
+    direction: ltr;
+    margin-bottom: 12px;
+    text-shadow: 0 0 18px rgba(255, 160, 190, 0.5);
+    letter-spacing: 0.5px;
+}
+
+.ar-line {
+    font-family: 'Aref Ruqaa', serif;
+    font-size: 38px;
+    color: #fff5f8;
+    line-height: 1.6;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 25px rgba(240, 120, 160, 0.4);
+}
+
+.math-formula {
+    font-family: 'Georgia', serif;
+    font-size: 22px;
+    color: #ff9eb5;
+    direction: ltr;
+    margin-top: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 6px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 180, 200, 0.3);
+}
+
+.fade-out {
+    opacity: 0;
+    transform: translateY(-15px) scale(0.96);
+}
+
+.fade-in {
+    animation: gentleIn 0.9s ease forwards;
+}
+
+@keyframes gentleIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tap-hint {
+    margin-top: 40px;
+    font-size: 19px;
+    color: #f5c6d6;
+    animation: pulse 1.8s infinite;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 8px 22px;
+    border-radius: 25px;
+    border: 1px solid rgba(255, 200, 220, 0.2);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.9; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.97); }
+}
+
+/* شريط التقدم الصغير */
+.progress {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 3;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff8fab, #ffd1dc);
+    transition: width 0.5s ease;
+}
+
+/* أزرار النهاية */
+.final-actions {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 30px;
+    width: 100%;
+    max-width: 290px;
+    animation: gentleIn 1s ease forwards;
+}
+
+.action-btn {
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #b04b6e, #7b3556);
+    color: white;
+    padding: 13px 24px;
+    font-family: 'Amiri', serif;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transition: 0.25s;
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(135deg, #cc5b83, #964169);
+}
+
+.final-reply {
+    display: none;
+    margin-top: 20px;
+    font-family: 'Aref Ruqaa', serif;
+    font-size: 26px;
+    color: #ffd1dc;
+    animation: gentleIn 0.8s ease forwards;
+}
+
+/* القلوب */
+.hearts {
+    position: fixed;
+    pointer-events: none;
+    font-size: 22px;
+    animation: heartUp 3.2s linear forwards;
+    z-index: 10;
+}
+
+@keyframes heartUp {
+    from { transform: translateY(0) rotate(0); opacity: 1; }
+    to { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+}
+
+@media (max-width: 500px) {
+    .ar-line { font-size: 31px; }
+    .en-line { font-size: 20px; }
+}
+</style>
+</head>
+<body onclick="nextStep(event)">
+
+<canvas id="waveCanvas"></canvas>
+
+<div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="container">
+    <div class="intro-badge" id="badge">إلى أرنوبتي براء 🐰❤️</div>
+
+    <div class="text-box" id="textBox">
+        <div class="en-line" id="enText">A little story about us…</div>
+        <div class="ar-line" id="arText">قصة صغيرة عن صوتنا لما يلتقي 🎶</div>
+        <div class="math-formula" id="formula" style="display:none;"></div>
+    </div>
+
+    <div class="tap-hint" id="tapHint">اضغطي في أي مكان لتبدأي 💌</div>
+
+    <div class="final-actions" id="finalActions">
+        <button class="action-btn" onclick="chooseFinal(event, 'سمعتك وقلبي دق ❤️')">سمعتك وقلبي دق ❤️</button>
+        <button class="action-btn" onclick="chooseFinal(event, 'بحبك يا ثعلوبي 🦊')">بحبك يا ثعلوبي 🦊</button>
+    </div>
+
+    <div class="final-reply" id="finalReply"></div>
+</div>
+
+<script>
+/* رابط تسجيل النتائج في Google Sheets */
+const TRACK_URL = "https://script.google.com/macros/s/AKfycbyh4v23zEgxSqhOW6HbdnDfo1GjDnyWY8_uu-peC_EljE-5A1SLhMcnHziBzIBZTySphw/exec";
+
+function trackEvent(event, choice = "") {
+    fetch(TRACK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ event: event, choice: choice })
+    }).catch(err => console.log("Tracking error:", err));
+}
+
+/* الجمل بالتسلسل */
+const steps = [
+    { en: "What would we sound like together?", ar: "كيف سيبدو صوتنا معًا؟", mode: "single" },
+    { en: "I sang a note.", ar: "غنّيتُ نغمة.", mode: "wave1" },
+    { en: "You sang it back.", ar: "فرددتِها غناءً.", mode: "wave2" },
+    { en: "The same frequency.", ar: "التردد ذاته.", mode: "both_far" },
+    { en: "Half a cycle apart.", ar: "بفارق نصف دورة (180°).", mode: "opposite" },
+    { en: "Then our waves met.", ar: "ثم التقت موجاتنا.", mode: "meet" },
+    { en: "Again and again.", ar: "مرارًا وتكرارًا.", mode: "meet_fast" },
+    { en: "I thought we'd be twice as loud.", ar: "ظننتُ أن صوتنا سيكون أعلى بمرتين.", mode: "double" },
+    { en: "For every high of mine…", ar: "فمقابل كل قمةٍ لي…", mode: "opposite" },
+    { en: "A matching low of yours.", ar: "قاعٌ مقابلٌ لك.", mode: "opposite" },
+    { en: "So we added our voices.", ar: "فجمعنا صوتينا…", formula: "sin(x) + (−sin(x)) = 0", mode: "cancel" },
+    { en: "Can you hear us?", ar: "هل تسمعنا؟", mode: "silence" },
+    { en: "Together, we became silence.", ar: "معًا، أصبحنا صمتًا.", mode: "silence_final" }
+];
+
+let currentIndex = -1;
+let isAnimating = false;
+let waveMode = "single";
+
+function nextStep(e) {
+    if (e.target.classList.contains('action-btn')) return;
+    if (isAnimating) return;
+    if (currentIndex >= steps.length - 1) return;
+
+    isAnimating = true;
+    currentIndex++;
+
+    const step = steps[currentIndex];
+    const textBox = document.getElementById('textBox');
+    const enText = document.getElementById('enText');
+    const arText = document.getElementById('arText');
+    const formula = document.getElementById('formula');
+    const tapHint = document.getElementById('tapHint');
+    const progressBar = document.getElementById('progressBar');
+
+    /* تسجيل الضغطة ورقمها ومحتواها مع تمييز صفحة الموجات */
+    trackEvent(`waves_step_${currentIndex + 1}_of_${steps.length}`, step.ar);
+
+    /* تحديث شريط التقدم */
+    progressBar.style.width = `${((currentIndex + 1) / steps.length) * 100}%`;
+
+    textBox.classList.remove('fade-in');
+    textBox.classList.add('fade-out');
+
+    setTimeout(() => {
+        enText.textContent = step.en;
+        arText.textContent = step.ar;
+
+        if (step.formula) {
+            formula.textContent = step.formula;
+            formula.style.display = 'block';
+        } else {
+            formula.style.display = 'none';
+        }
+
+        waveMode = step.mode;
+
+        textBox.classList.remove('fade-out');
+        void textBox.offsetWidth;
+        textBox.classList.add('fade-in');
+
+        if (currentIndex === steps.length - 1) {
+            tapHint.style.display = 'none';
+            document.getElementById('finalActions').style.display = 'flex';
+            spawnHearts(20);
+        } else {
+            tapHint.textContent = "اضغطي للمتابعة ✨";
+            if (currentIndex % 3 === 0) spawnHearts(4);
+        }
+
+        isAnimating = false;
+    }, 420);
+}
+
+function chooseFinal(e, choiceText) {
+    e.stopPropagation();
+    trackEvent("waves_final_choice", choiceText);
+
+    document.getElementById('finalActions').style.display = 'none';
+    const reply = document.getElementById('finalReply');
+    reply.innerHTML = 'في الصمت ده كله، قلبي مش بيسمع غير اسمك يا براء ❤️<br>من ثعلوبك 🦊';
+    reply.style.display = 'block';
+    spawnHearts(28);
+}
+
+/* تأثير القلوب */
+function spawnHearts(count) {
+    const emojis = ['❤️', '💕', '💗', '🩷'];
+    for (let i = 0; i < count; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'hearts';
+        heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.bottom = '-30px';
+        heart.style.animationDelay = (Math.random() * 1.2) + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4500);
+    }
+}
+
+/* رسم الموجات المتحركة */
+const canvas = document.getElementById('waveCanvas');
+const ctx = canvas.getContext('2d');
+let t = 0;
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function drawWave(color, phase, amp, freq, yOffset, lineWidth = 2.5, alpha = 1) {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = lineWidth;
+    const centerY = canvas.height * 0.5 + yOffset;
+    for (let x = 0; x <= canvas.width; x += 4) {
+        const y = centerY + Math.sin(x * freq + phase) * amp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const speed = waveMode === 'meet_fast' ? 0.065 : 0.032;
+    t += speed;
+
+    const amp = Math.min(70, canvas.height * 0.1);
+    const freq = 0.009;
+
+    if (waveMode === 'single') {
+        drawWave('#ffb3c6', t, amp * 0.4, freq * 0.8, 0, 2, 0.35);
+    } else if (waveMode === 'wave1') {
+        drawWave('#ff8fab', t, amp, freq, 0, 3, 0.85);
+    } else if (waveMode === 'wave2') {
+        drawWave('#ff8fab', t, amp, freq, -35, 2.5, 0.45);
+        drawWave('#a2d2ff', t + Math.PI * 0.4, amp, freq, 35, 3, 0.85);
+    } else if (waveMode === 'both_far') {
+        drawWave('#ff8fab', t, amp * 0.9, freq, -55, 2.5, 0.75);
+        drawWave('#a2d2ff', t, amp * 0.9, freq, 55, 2.5, 0.75);
+    } else if (waveMode === 'opposite') {
+        drawWave('#ff8fab', t, amp, freq, 0, 3, 0.85);
+        drawWave('#a2d2ff', t + Math.PI, amp, freq, 0, 3, 0.85);
+    } else if (waveMode === 'meet' || waveMode === 'meet_fast') {
+        drawWave('#ff8fab', t, amp, freq, 0, 3, 0.7);
+        drawWave('#a2d2ff', t + Math.PI, amp, freq, 0, 3, 0.7);
+    } else if (waveMode === 'double') {
+        drawWave('#ffd1dc', t, amp * 1.45, freq, 0, 3.5, 0.85);
+    } else if (waveMode === 'cancel') {
+        drawWave('#ff8fab', t, amp * 0.6, freq, 0, 2, 0.35);
+        drawWave('#a2d2ff', t + Math.PI, amp * 0.6, freq, 0, 2, 0.35);
+        drawWave('#ffffff', t, 0, freq, 0, 3, 0.95);
+    } else if (waveMode === 'silence' || waveMode === 'silence_final') {
+        drawWave('#ffffff', t, 0, freq, 0, 2.5, 0.75);
+    }
+
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
