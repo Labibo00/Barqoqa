@@ -37,6 +37,28 @@ canvas {
     pointer-events: none;
 }
 
+/* زر التحكم بالموسيقى */
+.audio-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 5;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffd1dc;
+    border: 1px solid rgba(255, 200, 220, 0.3);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: 'Amiri', serif;
+    font-size: 16px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: 0.25s;
+}
+
+.audio-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
 /* المحتوى */
 .container {
     position: relative;
@@ -209,6 +231,9 @@ canvas {
 </head>
 <body onclick="nextStep(event)">
 
+<audio id="bgMusic" src="./music.mp3" loop preload="auto"></audio>
+<button class="audio-btn" id="audioBtn" type="button" onclick="toggleMusic(event)">🔇 تشغيل الموسيقى</button>
+
 <canvas id="waveCanvas"></canvas>
 
 <div class="progress">
@@ -247,6 +272,34 @@ function trackEvent(event, choice = "") {
     }).catch(err => console.log("Tracking error:", err));
 }
 
+/* التحكم في الموسيقى الخلفية */
+const bgMusic = document.getElementById('bgMusic');
+const audioBtn = document.getElementById('audioBtn');
+let musicStarted = false;
+
+function startMusicOnce() {
+    if (musicStarted) return;
+    bgMusic.volume = 0.45;
+    bgMusic.play().then(() => {
+        musicStarted = true;
+        audioBtn.textContent = "🔊 إيقاف الموسيقى";
+    }).catch(() => {});
+}
+
+function toggleMusic(e) {
+    e.stopPropagation();
+    if (bgMusic.paused) {
+        bgMusic.volume = 0.45;
+        bgMusic.play().then(() => {
+            musicStarted = true;
+            audioBtn.textContent = "🔊 إيقاف الموسيقى";
+        }).catch(() => {});
+    } else {
+        bgMusic.pause();
+        audioBtn.textContent = "🔇 تشغيل الموسيقى";
+    }
+}
+
 /* الجمل بالتسلسل */
 const steps = [
     { en: "What would we sound like together?", ar: "كيف سيبدو صوتنا معًا؟", mode: "single" },
@@ -266,10 +319,28 @@ const steps = [
 
 let currentIndex = -1;
 let isAnimating = false;
-let waveMode = "single";
+
+/* إعدادات الموجات المستهدفة لكل وضع */
+const wavePresets = {
+    single:        { speed: 0.028, amp1: 0.35, y1: 0,   a1: 0.35, amp2: 0.0,  y2: 0,   a2: 0.0,  phase2: 0,            lineA: 0.0 },
+    wave1:         { speed: 0.032, amp1: 1.00, y1: 0,   a1: 0.85, amp2: 0.0,  y2: 0,   a2: 0.0,  phase2: 0,            lineA: 0.0 },
+    wave2:         { speed: 0.032, amp1: 0.95, y1: -35, a1: 0.50, amp2: 0.95, y2: 35,  a2: 0.85, phase2: Math.PI*0.4,  lineA: 0.0 },
+    both_far:      { speed: 0.032, amp1: 0.90, y1: -55, a1: 0.75, amp2: 0.90, y2: 55,  a2: 0.75, phase2: 0,            lineA: 0.0 },
+    opposite:      { speed: 0.032, amp1: 1.00, y1: 0,   a1: 0.85, amp2: 1.00, y2: 0,   a2: 0.85, phase2: Math.PI,      lineA: 0.0 },
+    meet:          { speed: 0.042, amp1: 1.05, y1: 0,   a1: 0.75, amp2: 1.05, y2: 0,   a2: 0.75, phase2: Math.PI,      lineA: 0.0 },
+    meet_fast:     { speed: 0.068, amp1: 1.15, y1: 0,   a1: 0.80, amp2: 1.15, y2: 0,   a2: 0.80, phase2: Math.PI,      lineA: 0.0 },
+    double:        { speed: 0.036, amp1: 1.45, y1: 0,   a1: 0.90, amp2: 0.40, y2: 0,   a2: 0.20, phase2: 0,            lineA: 0.0 },
+    cancel:        { speed: 0.030, amp1: 0.45, y1: 0,   a1: 0.30, amp2: 0.45, y2: 0,   a2: 0.30, phase2: Math.PI,      lineA: 0.95 },
+    silence:       { speed: 0.025, amp1: 0.0,  y1: 0,   a1: 0.0,  amp2: 0.0,  y2: 0,   a2: 0.0,  phase2: Math.PI,      lineA: 0.75 },
+    silence_final: { speed: 0.020, amp1: 0.0,  y1: 0,   a1: 0.0,  amp2: 0.0,  y2: 0,   a2: 0.0,  phase2: Math.PI,      lineA: 0.85 }
+};
+
+let waveState = { ...wavePresets.single };
+let waveTarget = { ...wavePresets.single };
 
 function nextStep(e) {
-    if (e.target.classList.contains('action-btn')) return;
+    if (e.target.classList.contains('action-btn') || e.target.classList.contains('audio-btn')) return;
+    startMusicOnce();
     if (isAnimating) return;
     if (currentIndex >= steps.length - 1) return;
 
@@ -290,6 +361,9 @@ function nextStep(e) {
     /* تحديث شريط التقدم */
     progressBar.style.width = `${((currentIndex + 1) / steps.length) * 100}%`;
 
+    /* بدء انتقال الموجات بسلاسة فور الضغط */
+    waveTarget = { ...(wavePresets[step.mode] || wavePresets.single) };
+
     textBox.classList.remove('fade-in');
     textBox.classList.add('fade-out');
 
@@ -303,8 +377,6 @@ function nextStep(e) {
         } else {
             formula.style.display = 'none';
         }
-
-        waveMode = step.mode;
 
         textBox.classList.remove('fade-out');
         void textBox.offsetWidth;
@@ -325,6 +397,7 @@ function nextStep(e) {
 
 function chooseFinal(e, choiceText) {
     e.stopPropagation();
+    startMusicOnce();
     trackEvent("waves_final_choice", choiceText);
 
     document.getElementById('finalActions').style.display = 'none';
@@ -349,7 +422,7 @@ function spawnHearts(count) {
     }
 }
 
-/* رسم الموجات المتحركة */
+/* رسم الموجات المتحركة بانتقال Smooth */
 const canvas = document.getElementById('waveCanvas');
 const ctx = canvas.getContext('2d');
 let t = 0;
@@ -361,10 +434,15 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
+function lerp(current, target, factor) {
+    return current + (target - current) * factor;
+}
+
 function drawWave(color, phase, amp, freq, yOffset, lineWidth = 2.5, alpha = 1) {
+    if (alpha <= 0.01) return;
     ctx.beginPath();
     ctx.strokeStyle = color;
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.lineWidth = lineWidth;
     const centerY = canvas.height * 0.5 + yOffset;
     for (let x = 0; x <= canvas.width; x += 4) {
@@ -378,36 +456,30 @@ function drawWave(color, phase, amp, freq, yOffset, lineWidth = 2.5, alpha = 1) 
 
 function animate() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const speed = waveMode === 'meet_fast' ? 0.065 : 0.032;
-    t += speed;
 
-    const amp = Math.min(70, canvas.height * 0.1);
+    const smooth = 0.045;
+    for (const key in waveTarget) {
+        waveState[key] = lerp(waveState[key], waveTarget[key], smooth);
+    }
+
+    t += waveState.speed;
+
+    const baseAmp = Math.min(70, canvas.height * 0.1);
     const freq = 0.009;
 
-    if (waveMode === 'single') {
-        drawWave('#ffb3c6', t, amp * 0.4, freq * 0.8, 0, 2, 0.35);
-    } else if (waveMode === 'wave1') {
-        drawWave('#ff8fab', t, amp, freq, 0, 3, 0.85);
-    } else if (waveMode === 'wave2') {
-        drawWave('#ff8fab', t, amp, freq, -35, 2.5, 0.45);
-        drawWave('#a2d2ff', t + Math.PI * 0.4, amp, freq, 35, 3, 0.85);
-    } else if (waveMode === 'both_far') {
-        drawWave('#ff8fab', t, amp * 0.9, freq, -55, 2.5, 0.75);
-        drawWave('#a2d2ff', t, amp * 0.9, freq, 55, 2.5, 0.75);
-    } else if (waveMode === 'opposite') {
-        drawWave('#ff8fab', t, amp, freq, 0, 3, 0.85);
-        drawWave('#a2d2ff', t + Math.PI, amp, freq, 0, 3, 0.85);
-    } else if (waveMode === 'meet' || waveMode === 'meet_fast') {
-        drawWave('#ff8fab', t, amp, freq, 0, 3, 0.7);
-        drawWave('#a2d2ff', t + Math.PI, amp, freq, 0, 3, 0.7);
-    } else if (waveMode === 'double') {
-        drawWave('#ffd1dc', t, amp * 1.45, freq, 0, 3.5, 0.85);
-    } else if (waveMode === 'cancel') {
-        drawWave('#ff8fab', t, amp * 0.6, freq, 0, 2, 0.35);
-        drawWave('#a2d2ff', t + Math.PI, amp * 0.6, freq, 0, 2, 0.35);
-        drawWave('#ffffff', t, 0, freq, 0, 3, 0.95);
-    } else if (waveMode === 'silence' || waveMode === 'silence_final') {
-        drawWave('#ffffff', t, 0, freq, 0, 2.5, 0.75);
+    drawWave('#ff8fab', t, baseAmp * waveState.amp1, freq, waveState.y1, 3, waveState.a1);
+    drawWave('#a2d2ff', t + waveState.phase2, baseAmp * waveState.amp2, freq, waveState.y2, 3, waveState.a2);
+
+    if (waveState.lineA > 0.01) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#ffffff';
+        ctx.globalAlpha = waveState.lineA;
+        ctx.lineWidth = 2.5;
+        const midY = canvas.height * 0.5;
+        ctx.moveTo(0, midY);
+        ctx.lineTo(canvas.width, midY);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
     }
 
     requestAnimationFrame(animate);
